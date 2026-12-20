@@ -20,8 +20,6 @@ The full stack includes:
 Keys and other configuration for the AI components are configured into
 TrustGraph using secrets.
 
-The Pulumi configuration configures a Mistral nemo instruct endpoint.
-
 Using Bedrock LLMs requires changing Bedrock model access to change the
 model you use, the resources included invoke Claude 3.5 Haiku but you
 can change that in resources.yaml.
@@ -38,7 +36,7 @@ Roadmap to deploy is:
 - Install Pulumi
 - Setup Pulumi
 - Configure your environment with AWS credentials
-- Modify the local configuration to do what you want
+- Generate the deployment configuration
 - Deploy
 - Use the system
 
@@ -79,13 +77,28 @@ and it will use the configuration in `Pulumi.aws.yaml`.
 
 See AWS docs on setting up .aws/credentials
 
-## Modify the local configuration to do what you want
+## Generate the deployment configuration
 
-You can edit:
-- settings in `Pulumi.STACKNAME.yaml` e.g. Pulumi.aws.yaml
-- change `resources.yaml` with whatever you want to deploy.
-  The resources.yaml file was created using the TrustGraph config portal,
-  so you can re-generate your own.
+Generate `resources.yaml` using the TrustGraph cloud config tool:
+
+```
+npx @trustgraph/cloud-config --platform eks
+```
+
+This fetches the latest stable TrustGraph configuration for AWS from the
+TrustGraph configuration API. To use a specific version:
+
+```
+npx @trustgraph/cloud-config --platform eks --version 2.11
+```
+
+Or to use the latest (possibly unstable) version:
+
+```
+npx @trustgraph/cloud-config --platform eks --latest
+```
+
+## Configure Pulumi settings
 
 The `Pulumi.STACKNAME.yaml` configuration file contains settings for:
 
@@ -192,6 +205,6 @@ need to go delete volumes it created in EC2's 'volume' tab.
 ## How the config was built
 
 ```
-./update-config eks-k8s 2.5.16
+npx @trustgraph/cloud-config --platform eks
 ```
 
